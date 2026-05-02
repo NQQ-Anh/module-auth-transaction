@@ -1,0 +1,453 @@
+﻿API RESPONSE CONTRACT - AUTH & TRANS MODULES
+Format chung cho moi API:
+{
+  "status": "success|error",
+  "message": "...",
+  "data": ... | null
+}
+
+====================
+AUTH MODULE
+====================
+
+1) POST /api/auth/login
+Request:
+{
+  "email": "...",
+  "password": "..."
+}
+Success (200):
+{
+  "status": "success",
+  "message": "Ðang nh?p thành công.",
+  "data": {
+    "token": "...",
+    "role": "...",
+    "user_id": 1
+  }
+}
+Error (401):
+{
+  "status": "error",
+  "message": "Email ho?c m?t kh?u không chính xác.",
+  "data": null
+}
+
+2) POST /api/auth/register
+Request:
+{
+  "name": "...",
+  "email": "...",
+  "password": "...",
+  "phone": "..."
+}
+Success (201):
+{
+  "status": "success",
+  "message": "Ðang ký tài kho?n thành công.",
+  "data": {
+    "user_id": 2,
+    "email": "..."
+  }
+}
+Error (400 - duplicate email):
+{
+  "status": "error",
+  "message": "Email này dã du?c dang ký trong h? th?ng. Vui lòng s? d?ng email khác ho?c dang nh?p.",
+  "data": null
+}
+
+3) GET /api/users/me
+Header: Authorization: Bearer <token>
+Success (200):
+{
+  "status": "success",
+  "message": "L?y thông tin h? so thành công.",
+  "data": {
+    "user_id": 1,
+    "name": "...",
+    "phone": "..."
+  }
+}
+Error (401):
+{
+  "status": "error",
+  "message": "Missing Authorization header.",
+  "data": null
+}
+
+4) PUT /api/users/me
+Header: Authorization: Bearer <token>
+Request:
+{
+  "name": "...",
+  "email": "...",
+  "phone": "...",
+  "password": "..."
+}
+Success (200):
+{
+  "status": "success",
+  "message": "Thông tin tài kho?n và h? so dã du?c c?p nh?t thành công.",
+  "data": {
+    "user_id": 1,
+    "name": "...",
+    "email": "...",
+    "phone": "..."
+  }
+}
+Error (400):
+{
+  "status": "error",
+  "message": "C?p nh?t th?t b?i.",
+  "data": null
+}
+
+5) GET /api/users
+Header: Authorization: Bearer <token>
+Quyen: br_staff (hoac admin)
+Success (200):
+{
+  "status": "success",
+  "message": "L?y danh sách khách hàng t?i chi nhánh thành công.",
+  "data": [
+    {
+      "user_id": 10,
+      "email": "a@x.com",
+      "role": "customer"
+    },
+    {
+      "user_id": 11,
+      "email": "b@x.com",
+      "role": "customer"
+    }
+  ]
+}
+Error (403):
+{
+  "status": "error",
+  "message": "B?n không có quy?n xem danh sách ngu?i dùng.",
+  "data": null
+}
+
+6) POST /api/users
+Header: Authorization: Bearer <token>
+Quyen: br_staff
+Request:
+{
+  "name": "...",
+  "email": "...",
+  "password": "...",
+  "phone": "...",
+  "role": "customer"
+}
+Success (201):
+{
+  "status": "success",
+  "message": "Ðã t?o tài kho?n ngu?i dùng m?i thành công.",
+  "data": {
+    "user_id": 12,
+    "email": "...",
+    "role": "customer"
+  }
+}
+Error (400):
+{
+  "status": "error",
+  "message": "Tài kho?n dã t?n t?i.",
+  "data": null
+}
+
+7) PUT /api/users/{id}
+Header: Authorization: Bearer <token>
+Quyen: br_staff
+Request:
+{
+  "name": "...",
+  "email": "...",
+  "phone": "...",
+  "password": "...",
+  "role": "..."
+}
+Success (200):
+{
+  "status": "success",
+  "message": "Toàn b? thông tin ngu?i dùng dã du?c c?p nh?t thành công.",
+  "data": {
+    "user_id": 12,
+    "name": "...",
+    "email": "...",
+    "phone": "...",
+    "role": "..."
+  }
+}
+Error (400):
+{
+  "status": "error",
+  "message": "Không th? c?p nh?t",
+  "data": null
+}
+
+8) DELETE /api/users/{id}
+Header: Authorization: Bearer <token>
+Quyen: br_staff
+Success (200):
+{
+  "status": "success",
+  "message": "Xóa tài kho?n ngu?i dùng thành công.",
+  "data": null
+}
+Error (400):
+{
+  "status": "error",
+  "message": "Không th? xóa tài kho?n này vì ngu?i dùng dang có l?ch s? giao d?ch trong h? th?ng.",
+  "data": null
+}
+
+9) PUT /api/users/{id}/role
+Header: Authorization: Bearer <token>
+Quyen: admin
+Request:
+{
+  "role": "br_staff"
+}
+Success (200):
+{
+  "status": "success",
+  "message": "C?p nh?t quy?n h?n cho tài kho?n thành công.",
+  "data": {
+    "user_id": 12,
+    "role": "br_staff"
+  }
+}
+Error (403):
+{
+  "status": "error",
+  "message": "Ch? admin du?c phân quy?n.",
+  "data": null
+}
+
+====================
+TRANS MODULE
+====================
+
+1) POST /api/bookings
+Header: Authorization: Bearer <token>
+Request:
+{
+  "maCn": "CN01",
+  "flightId": 2001,
+  "passengerName": "...",
+  "residentId": "...",
+  "amount": 1500000,
+  "paymentMethod": "card"
+}
+Success (200):
+{
+  "status": "success",
+  "message": "T?o don d?t vé thành công.",
+  "data": {
+    "bookingId": 501,
+    "userId": 1,
+    "maCn": "CN01",
+    "bookingDate": "2026-05-02T13:00:00",
+    "status": "confirmed"
+  }
+}
+Error (400/403):
+{
+  "status": "error",
+  "message": "...",
+  "data": null
+}
+
+2) GET /api/bookings/my
+Header: Authorization: Bearer <token>
+Success (200):
+{
+  "status": "success",
+  "message": "L?y l?ch s? d?t vé thành công.",
+  "data": [
+    {
+      "bookingId": 501,
+      "userId": 1,
+      "maCn": "CN01",
+      "bookingDate": "2026-05-02T13:00:00",
+      "status": "confirmed"
+    }
+  ]
+}
+
+3) GET /api/bookings
+Header: Authorization: Bearer <token>
+Header them (neu br_staff): MaCN: CN01
+Success (200):
+{
+  "status": "success",
+  "message": "L?y danh sách don d?t vé thành công.",
+  "data": [ ... ]
+}
+
+4) GET /api/bookings/{id}
+Header: Authorization: Bearer <token>
+Header: MaCN: CN01
+Success (200):
+{
+  "status": "success",
+  "message": "L?y chi ti?t don d?t vé thành công.",
+  "data": {
+    "bookingId": 501,
+    "userId": 1,
+    "maCn": "CN01",
+    "bookingDate": "2026-05-02T13:00:00",
+    "status": "confirmed",
+    "payment": {
+      "paymentId": 900,
+      "bookingId": 501,
+      "amount": 1500000,
+      "paymentMethod": "card",
+      "paymentStatus": "success",
+      "paymentTime": "2026-05-02T13:00:05"
+    },
+    "tickets": [
+      {
+        "ticketId": 700,
+        "bookingId": 501,
+        "flightId": 2001,
+        "passengerName": "...",
+        "residentId": "..."
+      }
+    ],
+    "totalTickets": 1
+  }
+}
+
+5) PUT /api/bookings/{id}
+Header: Authorization: Bearer <token>
+Header: MaCN: CN01
+Success (200):
+{
+  "status": "success",
+  "message": "H?y don d?t vé thành công.",
+  "data": {
+    "bookingId": 501,
+    "userId": 1,
+    "maCn": "CN01",
+    "bookingDate": "2026-05-02T13:00:00",
+    "status": "cancelled"
+  }
+}
+
+6) DELETE /api/bookings/{id}
+Header: Authorization: Bearer <token>
+Header: MaCN: CN01
+Success (200):
+{
+  "status": "success",
+  "message": "Xóa don d?t vé thành công.",
+  "data": null
+}
+
+7) POST /api/payments
+Header: Authorization: Bearer <token>
+Request:
+{
+  "maCn": "CN01",
+  "bookingId": 502,
+  "amount": 1800000,
+  "paymentMethod": "cash",
+  "paymentStatus": "success"
+}
+Success (200):
+{
+  "status": "success",
+  "message": "T?o thanh toán thành công.",
+  "data": {
+    "paymentId": 901,
+    "bookingId": 502,
+    "amount": 1800000,
+    "paymentMethod": "cash",
+    "paymentStatus": "success",
+    "paymentTime": "2026-05-02T13:20:00"
+  }
+}
+
+8) GET /api/tickets
+Header: Authorization: Bearer <token>
+Header them (neu br_staff): MaCN: CN01
+Success (200):
+{
+  "status": "success",
+  "message": "L?y danh sách vé thành công.",
+  "data": [
+    {
+      "ticketId": 700,
+      "bookingId": 501,
+      "flightId": 2001,
+      "passengerName": "...",
+      "residentId": "..."
+    }
+  ]
+}
+
+9) POST /api/tickets
+Header: Authorization: Bearer <token>
+Request:
+{
+  "maCn": "CN01",
+  "bookingId": 501,
+  "flightId": 2001,
+  "passengerName": "...",
+  "residentId": "..."
+}
+Success (200):
+{
+  "status": "success",
+  "message": "Thêm vé thành công.",
+  "data": {
+    "ticketId": 701,
+    "bookingId": 501,
+    "flightId": 2001,
+    "passengerName": "...",
+    "residentId": "..."
+  }
+}
+
+10) PUT /api/tickets/{id}
+Header: Authorization: Bearer <token>
+Header: MaCN: CN01
+Request:
+{
+  "flightId": 2002,
+  "passengerName": "...",
+  "residentId": "..."
+}
+Success (200):
+{
+  "status": "success",
+  "message": "C?p nh?t vé thành công.",
+  "data": {
+    "ticketId": 701,
+    "bookingId": 501,
+    "flightId": 2002,
+    "passengerName": "...",
+    "residentId": "..."
+  }
+}
+
+11) DELETE /api/tickets/{id}
+Header: Authorization: Bearer <token>
+Header: MaCN: CN01
+Success (200):
+{
+  "status": "success",
+  "message": "Xóa vé thành công.",
+  "data": null
+}
+
+Ghi chu loi chung (toan bo API):
+{
+  "status": "error",
+  "message": "...",
+  "data": null
+}
